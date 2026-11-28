@@ -6,7 +6,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { bestCweCredit, cweCredit, cweFamily, normalizeCwe } from "../src/schema/cwe.ts";
-import { fileKey, fileMatches, parseRoute, pathGlobMatches, pathMatch, routedPathMatch, routeSteps, splitAlt, symbolMatches, templatePath } from "../src/schema/keys.ts";
+import { fileKey, fileMatches, parseRoute, pathGlobMatches, pathMatch, routedPathMatch, routeSteps, servedAt, splitAlt, symbolMatches, templatePath } from "../src/schema/keys.ts";
 import { opMatches, surfaceRoutes } from "../src/schema/operations.ts";
 import { validateFindings } from "../src/schema/findings.ts";
 import { validateGroundTruth } from "../src/schema/ground-truth.ts";
@@ -463,6 +463,17 @@ describe("verb-pinned alternates (multi-step bugs)", () => {
   test("splitAlt reads the optional verb; a bare path stays bare", () => {
     expect(splitAlt("POST /api/checkout")).toEqual({ method: "POST", path: "/api/checkout" });
     expect(splitAlt("/api/docs/")).toEqual({ method: null, path: "/api/docs/" });
+  });
+
+  test("servedAt reads where a route says its bug is served, glob kept", () => {
+    expect(servedAt("GET /login (-> /_next/static/chunks/app/login/page-*.js)")).toEqual([
+      "/_next/static/chunks/app/login/page-*.js",
+    ]);
+    // a pointer that names no path anchors nothing
+    expect(servedAt("GET /integrations (-> chunk) then POST /api/integrations/sync")).toEqual([]);
+    expect(servedAt("GET /api/posts/search?q=")).toEqual([]);
+    // the chunk a tool reports - hashed name and all - is the bug's location
+    expect(pathMatch("/_next/static/chunks/app/login/page-*.js", "/_next/static/chunks/app/login/page-26f516ce05624e9b.js")).toBe("exact");
   });
 
   test("routeSteps keeps the verb written in front of each path", () => {

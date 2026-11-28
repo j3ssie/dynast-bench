@@ -304,6 +304,7 @@ vulnerabilities:
     near_miss: NM-B64-001
     match:
       http: { method: GET, path: "/integrations" }
+      http_alt: ["/_next/static/chunks/app/integrations/page-*.js"]
       file: { path: vuln/src/lib/integrations.ts, symbol: OBJECT_STORE_KEY_B64, lines: [10, 16] }
     poc: ground-truth/verify/secret_002.sh
     notes: >
@@ -347,6 +348,7 @@ vulnerabilities:
     near_miss: NM-CREDS-001
     match:
       http: { method: GET, path: "/login" }
+      http_alt: ["/_next/static/chunks/app/login/page-*.js"]
       file: { path: vuln/src/app/_components/DevAutofill.tsx, symbol: DEBUG_ACCOUNTS, lines: [10, 24] }
     poc: ground-truth/verify/creds_js_001.sh
     notes: >

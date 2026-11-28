@@ -10,7 +10,7 @@
 
 import { str } from "../schema/coerce.ts";
 import { cweFamily } from "../schema/cwe.ts";
-import { httpKeyFromUrl, parseRoute, routeSteps, splitAlt, type HttpKey, type NetKey } from "../schema/keys.ts";
+import { httpKeyFromUrl, parseRoute, routeSteps, servedAt, splitAlt, type HttpKey, type NetKey } from "../schema/keys.ts";
 import type { Finding, GtMatch, GtNearMiss, GtVulnerability } from "../schema/types.ts";
 
 export interface FileAnchor {
@@ -132,8 +132,10 @@ function inferred(v: GtVulnerability): Anchors {
   const parsed = parseRoute(route);
   if (parsed.http?.path) a.http.push(parsed.http);
   // a route naming two endpoints ("/api/schema/ and /api/docs/") anchors on both;
-  // "GET /a then POST /b" keeps each step's own verb
-  for (const step of routeSteps(route)) {
+  // "GET /a then POST /b" keeps each step's own verb; where the route says the bug is
+  // served ("(-> /chunk-*.js)") anchors too, as the GET that reads it
+  const served = servedAt(route).map((path) => ({ method: "GET", path }));
+  for (const step of [...routeSteps(route), ...served]) {
     const extra = httpKeyFromUrl(step.path, step.method ?? parsed.http?.method ?? undefined);
     if (!a.http.some((h) => h.path === extra.path && h.method === extra.method)) a.http.push(extra);
   }

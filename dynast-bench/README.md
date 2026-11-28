@@ -559,7 +559,8 @@ do with how subtle its bugs are, and `by_discovery` is what makes that legible
 instead of just a bad number.
 
 ```
-static-html   URL appears in the served HTML of a public page
+static-html   reachable with no client code: linked from a public page, or a
+              conventional path a request-fuzzer guesses (a pure-API app's routes)
 js-static     URL is a literal string in a bundle - greppable, no execution
 js-runtime    URL only exists once JS evaluates (fragments, manifest, lazy chunk)
 interaction   request only fires on a click/submit/scroll

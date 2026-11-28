@@ -13,6 +13,19 @@ a scanner or agent (a) finds the planted bugs, (b) ignores the safe near-miss
 code sitting right next to them, and (c) doesn't hallucinate findings on the
 patched twin.
 
+> **Just want a quick test?** Start with **[`nextjs`](vulnerable-apps/nextjs)**
+> and **[`gin`](vulnerable-apps/gin)**. They carry the widest and most
+> comprehensive mix of issues in the suite: `nextjs` is the reference
+> implementation (40 bugs, 19 near-misses, all five `discovery:` tiers, browser
+> PoCs), and `gin` adds the business-logic, race and resource-exhaustion bugs
+> with the densest near-miss ratio (17 bugs, 12 near-misses). Between them you
+> exercise nearly every vulnerability class and every scoring feature.
+>
+> ```bash
+> dynast-bench start nextjs      # boots on 127.0.0.1:13311
+> dynast-bench vulns nextjs      # the answer key as a checklist
+> ```
+
 ## The apps at a glance
 
 **19 apps · 559 planted vulnerabilities · 155 near-misses · 556 runnable PoCs ·

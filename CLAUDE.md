@@ -217,7 +217,7 @@ makes a good one (see nextjs `MEMBERSHIP-STATE-001`, gin `CART-COUPON-001`):
 
 | tier | means |
 |---|---|
-| `static-html` | URL is in the served HTML of a public page |
+| `static-html` | reachable with no client code: linked from a public page's served HTML, or a conventional path a request-fuzzer guesses (every route of a pure-API app, a public file nothing links) |
 | `js-static` | URL is a literal string in a bundle - greppable, no execution |
 | `js-runtime` | URL only exists once JS evaluates (fragments, manifest, lazy chunk) |
 | `interaction` | request only fires on a click/submit/scroll |

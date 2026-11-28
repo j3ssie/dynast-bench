@@ -45,7 +45,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, statSync } from "
 import { join } from "node:path";
 
 import { cweFamily } from "../src/schema/cwe.ts";
-import { fileKey, httpKeyFromUrl, parseRoute, routeSteps, templatePath } from "../src/schema/keys.ts";
+import { fileKey, httpKeyFromUrl, parseRoute, routeSteps, servedAt, templatePath } from "../src/schema/keys.ts";
 import { appsDir, listApps, repoRoot, vulnTagsIn } from "../src/repo.ts";
 import { flowMap, flowSeq, q } from "./yaml-emit.ts";
 import { parseUnifiedDiff, type Hunk } from "../src/twin-diff.ts";
@@ -363,7 +363,10 @@ function deriveOne(
     // a route naming a second endpoint keeps it as an alternate path - pinned to
     // its own verb when the route writes a different one in front of it ("GET /a
     // then POST /b"), since inheriting the primary's would anchor a 405
-    const extras = routeSteps(route)
+    // ...and where the route says the bug is SERVED ("(-> /_next/static/chunks/…-*.js)"): a
+    // GET of that response is what reads the secret, so it anchors beside the page that loads it
+    const served = servedAt(route).map((path) => ({ method: "GET", path }));
+    const extras = [...routeSteps(route), ...served]
       .map((s) => {
         const path = httpKeyFromUrl(s.path).path!;
         return s.method && s.method !== h.method ? `${s.method} ${path}` : path;

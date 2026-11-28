@@ -368,6 +368,19 @@ export function routeSteps(route: string): { method: string | null; path: string
   return out;
 }
 
+/**
+ * The paths a route says its bug is SERVED at: each `(-> /path)` pointer, glob kept
+ * ("GET /login (-> /_next/static/chunks/app/login/page-*.js)" -> the chunk). The route
+ * names the page a user opens; the pointer names the response that carries the secret,
+ * which is where a tool reading the bytes reports it - so it anchors too. A pointer
+ * naming no path ("(-> chunk)") gives none.
+ */
+export function servedAt(route: string): string[] {
+  const out: string[] = [];
+  for (const m of (route ?? "").matchAll(/\(\s*->\s*(\/[^\s)]+)\s*\)/g)) out.push(m[1]!);
+  return out;
+}
+
 /** Every path-looking token in a route string, for multi-path routes. */
 export function routePaths(route: string): string[] {
   return routeSteps(route).map((s) => s.path);
